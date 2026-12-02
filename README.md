@@ -1,7 +1,4 @@
-> [!NOTE]
-> 由于本仓库 Owner 似乎不是很活跃，加之目前只有少部分人有外部协作权限权限。今后各协作者将不再处理本仓库的任何 Issue 与 Pull Request，若要上传新内容，请移步至 [Archive-Program](https://github.com/CQUT-OpenProject/Archive-Program)。
->
-> 「CQUT-OpenProject」是致力于收集和维护本校开源项目的非官方、非盈利组织，创建此组织的目的是归纳整理衍生仓库、便于未来能够有人接手这些事务。本仓库各协作者现如今即将毕业，若有意接手管理权限，欢迎[进群咨询](https://qm.qq.com/q/vY8CDKyklG)。
+![仓库封面](.github/assets/repository-cover.svg)
 
 ## 📁 课程目录结构
 
@@ -50,7 +47,7 @@
 - 可轻易检索到的电子教材
 - 服务于、或与学校相关的开源软件/项目
 
-> 此类内容可于 [CQUT-OpenProject](https://github.com/CQUT-OpenProject) 新建仓库单独管理
+> 此类内容可于本组织新建仓库单独管理
 
 ## 🛠️ 维护与贡献规范
 
@@ -122,7 +119,7 @@
 
 ## 📢 推广区
 
-- [LaTeX-Template](https://github.com/CQUT-OpenProject/LaTeX-Template)：一些你可能会用到的 LaTeX 模板，包括个人简历、毕业论文、课程报告
+- [LaTeX-Template](https://github.com/CQUT-OpenProject/LaTeX-Template)：一些你可能会用到的 LaTeX 模板，包括课程报告、毕业论文、个人简历
 - [CQUT-Auth](https://github.com/CQUT-OpenProject/CQUT-Auth)：可用于第三方应用验证本校学生身份的受控 OIDC Provider，基于 [@CQUT-OpenProject/CAS-SDK](https://github.com/CQUT-OpenProject/CAS-SDK) 构建
 - [Chronos](https://github.com/UE-DND/Chronos)：微内核、插件化的课程表应用框架，支持知行理工导入
 - [Hydros](https://github.com/CQUT-OpenProject/Hydros)：趣智校园第三方 Android 客户端，目前仅对本校进行了适配（无蓝牙连接功能）
