@@ -1,0 +1,114 @@
+name: Deploy Archive-Program to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      DATA_MODE: static
+      BASE_PATH: /Archive-Program/
+      GITHUB_REPO: CQUT-OpenProject/Archive-Program@main
+      STATIC_SOURCE: local:../content
+      STATIC_MAX_FILE_SIZE: 10MB
+      DOWNLOAD_PROXY_URL: ${{ vars.DOWNLOAD_PROXY_URL }}
+      SITE_TITLE: Archive-Program
+    steps:
+      - name: Resolve the latest Repo-Viewer Release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh api repos/UE-DND/Repo-Viewer/releases/latest --jq '.tag_name')
+          git check-ref-format "refs/tags/$tag"
+          printf 'tag=%s\n' "$tag" >> "$GITHUB_OUTPUT"
+          printf 'Building with Repo-Viewer %s\n' "$tag"
+
+      - name: Checkout course materials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: content
+          persist-credentials: false
+
+      - name: Checkout Repo-Viewer Release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: UE-DND/Repo-Viewer
+          ref: refs/tags/${{ steps.release.outputs.tag }}
+          path: viewer
+          persist-credentials: false
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
+        with:
+          working-directory: viewer
+          node-version-file: .node-version
+          cache: true
+          run-install: false
+
+      - name: Install dependencies
+        working-directory: viewer
+        run: vp install --frozen-lockfile
+
+      - name: Build static site
+        working-directory: viewer
+        run: vp build
+
+      - name: Verify Pages artifact
+        working-directory: viewer
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from "node:assert/strict";
+          import { existsSync, readFileSync } from "node:fs";
+          import { join } from "node:path";
+          import { loadRepoViewerConfigFile } from "./scripts/utils/env.ts";
+          import { resolveStaticBuildConfig } from "./src/shared/repoConfig.ts";
+
+          const fileConfig = loadRepoViewerConfigFile(process.cwd());
+          const { staticBasePath } = resolveStaticBuildConfig({ env: process.env, fileConfig });
+          const manifestPath = join("dist", staticBasePath.slice(1), "manifest.json");
+          const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+
+          assert.equal(manifest.source, "local-git");
+          assert.equal(manifest.repo.owner, "CQUT-OpenProject");
+          assert.equal(manifest.repo.name, "Archive-Program");
+          assert.equal(manifest.repo.defaultBranch, "main");
+          assert.deepEqual(Object.keys(manifest.branches), ["main"]);
+          assert.ok(process.env.GITHUB_SHA, "Missing source commit SHA");
+          assert.equal(manifest.branches.main.commitSha, process.env.GITHUB_SHA);
+          assert.equal(manifest.maxFileSize, 10 * 1024 * 1024);
+
+          for (const file of ["index.html", "404.html", ".nojekyll"]) {
+            assert.ok(existsSync(join("dist", file)), `Missing Pages artifact: ${file}`);
+          }
+          NODE
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        with:
+          path: viewer/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
