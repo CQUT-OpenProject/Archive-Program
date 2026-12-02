@@ -7,7 +7,7 @@
   <circle cx="1088" cy="80" r="240" fill="#0068B7" opacity=".35"/>
   <circle cx="1200" cy="540" r="300" fill="#DDBA8F" opacity=".12"/>
   <text x="88" y="240" fill="#FFFFFF" font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif" font-size="76" font-weight="700">Archive-Program</text>
-
+  <text x="88" y="310" fill="#B8DCEB" font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif" font-size="32">课程资料归档计划</text>
   <g transform="translate(948 483) scale(0.6)">
     <g transform="translate(-2.5 0)">
       <g fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">

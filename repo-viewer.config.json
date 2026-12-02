@@ -1,0 +1,14 @@
+{
+  "repo": "CQUT-OpenProject/Archive-Program@main",
+  "site": {
+    "title": "Archive-Program",
+    "description": "重庆理工大学课程资料归档计划"
+  },
+  "homepage": {
+    "allowedFolders": ["课程目录"],
+    "allowedFileTypes": ["md", "markdown", "mdx"]
+  },
+  "static": {
+    "maxFileSize": "10MB"
+  }
+}

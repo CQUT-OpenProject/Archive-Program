@@ -19,11 +19,8 @@ jobs:
     env:
       DATA_MODE: static
       BASE_PATH: /Archive-Program/
-      GITHUB_REPO: CQUT-OpenProject/Archive-Program@main
       STATIC_SOURCE: local:../content
-      STATIC_MAX_FILE_SIZE: 10MB
       DOWNLOAD_PROXY_URL: ${{ vars.DOWNLOAD_PROXY_URL }}
-      SITE_TITLE: Archive-Program
     steps:
       - name: Resolve the latest Repo-Viewer Release
         id: release
@@ -63,7 +60,9 @@ jobs:
 
       - name: Build static site
         working-directory: viewer
-        run: vp build
+        run: |
+          cp ../content/repo-viewer.config.json .
+          vp build
 
       - name: Verify Pages artifact
         working-directory: viewer
@@ -73,10 +72,18 @@ jobs:
           import { existsSync, readFileSync } from "node:fs";
           import { join } from "node:path";
           import { loadRepoViewerConfigFile } from "./scripts/utils/env.ts";
-          import { resolveStaticBuildConfig } from "./src/shared/repoConfig.ts";
+          import { resolvePublicAppConfig, resolveStaticBuildConfig } from "./src/shared/repoConfig.ts";
 
           const fileConfig = loadRepoViewerConfigFile(process.cwd());
-          const { staticBasePath } = resolveStaticBuildConfig({ env: process.env, fileConfig });
+          const configOptions = { env: process.env, fileConfig };
+          const { features } = resolvePublicAppConfig(configOptions);
+          assert.deepEqual(features.homepageFilter, {
+            enabled: true,
+            allowedFolders: ["课程目录"],
+            allowedFileTypes: ["md", "markdown", "mdx"],
+          });
+
+          const { staticBasePath } = resolveStaticBuildConfig(configOptions);
           const manifestPath = join("dist", staticBasePath.slice(1), "manifest.json");
           const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
 
